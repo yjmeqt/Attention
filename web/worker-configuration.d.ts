@@ -6,7 +6,7 @@ interface __BaseEnv_Env {
 	MAIL: R2Bucket;
 	UPLOAD_LIMITER: RateLimit;
 	UNFURL_LIMITER: RateLimit;
-	UPLOADS_ENABLED: "true";
+	UPLOADS_ENABLED: "false";
 	ATTEST_MODE: "require";
 	DAILY_UPLOAD_LIMIT: "500";
 	DAILY_MAIL_LIMIT: "200";

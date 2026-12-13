@@ -131,7 +131,7 @@ async function route(request: Request, env: Env): Promise<Response> {
 }
 
 async function createList(request: Request, env: Env, url: URL): Promise<Response> {
-  if (env.UPLOADS_ENABLED !== "true") return error(503, "uploads_disabled");
+  if ((env.UPLOADS_ENABLED as string) !== "true") return error(503, "uploads_disabled");
   const ip = request.headers.get("CF-Connecting-IP") ?? "local";
   if (env.UPLOAD_LIMITER && !(await env.UPLOAD_LIMITER.limit({ key: ip })).success) {
     return error(429, "rate_limited");

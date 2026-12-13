@@ -18,7 +18,7 @@ Links from YouTube, X and many other sites show up in WeChat as a bare URL, with
 | [`ios/`](ios) | iOS 26+, iPhone, iPad and iPhone Duo (SwiftUI, Swift 6) | Main app, feature complete for 1.0 |
 | [`ios/Mac/`](ios/Mac) | macOS 26+: library window and menu bar item (SwiftUI, AppKit), same Xcode project and App Store record | New |
 | [`android/`](android) | Android 12+ (Kotlin, Jetpack Compose, Material 3) | In progress |
-| [`web/`](web) | Website and shared-list service (Cloudflare Worker, TypeScript) | New, not deployed |
+| [`web/`](web) | Website, and the pages of lists shared from 1.0.3 (Cloudflare Worker, TypeScript). New uploads are off | Deployed |
 | [`docs/`](docs) | App Store preparation, privacy policy | |
 
 HarmonyOS is planned as a sibling `harmony/` folder. Each platform is a self-contained native project; behaviour is kept in sync by porting from the iOS implementation, which is the reference.
