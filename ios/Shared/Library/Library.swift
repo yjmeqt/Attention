@@ -116,28 +116,6 @@ final class Library {
         save()
     }
 
-    // MARK: - Shared lists
-
-    /// Lists this person shared, newest first.
-    func sharedLists() -> [SharedListRecord] {
-        let descriptor = FetchDescriptor<SharedListRecord>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
-        // Two devices never hold the same list: each upload gets a new ID. A record CloudKit
-        // delivered twice is folded here.
-        var seen: Set<String> = []
-        return ((try? context.fetch(descriptor)) ?? []).filter { seen.insert($0.listID).inserted }
-    }
-
-    func recordSharedList(_ record: SharedListRecord) {
-        context.insert(record)
-        try? context.save()
-    }
-
-    func removeSharedList(id: String) {
-        let doomed = (try? context.fetch(FetchDescriptor<SharedListRecord>(predicate: #Predicate { $0.listID == id }))) ?? []
-        doomed.forEach(context.delete)
-        try? context.save()
-    }
-
     func reload() {
         let descriptor = FetchDescriptor<LibraryItem>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])
         items = (try? context.fetch(descriptor)) ?? []

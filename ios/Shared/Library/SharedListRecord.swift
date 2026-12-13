@@ -1,10 +1,10 @@
 import Foundation
 import SwiftData
 
-/// A list this person shared, kept so they can share its card again or take it down. Synced through
-/// CloudKit with the library, so a list shared on one device can be revoked on another.
-/// The delete token is the only proof of ownership the server accepts, and it lives only here,
-/// in the person's private iCloud database.
+/// A list this person shared, from when the app could share lists. Nothing reads or writes these
+/// any more. The model stays because the CloudKit schema that carries it is deployed to Production,
+/// and because each record's delete token is the only proof of ownership the server accepts for
+/// taking that list down.
 @Model
 final class SharedListRecord {
     /// The server's ID: the list is at `https://attentioncard.com/l/<listID>`.
@@ -21,8 +21,4 @@ final class SharedListRecord {
         self.deleteToken = deleteToken
         self.createdAt = createdAt
     }
-}
-
-extension SharedListRecord {
-    var url: URL { URL(string: "https://attentioncard.com/l/\(listID)")! }
 }

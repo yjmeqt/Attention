@@ -36,7 +36,7 @@
   ],
   "vars": {
     // Kill switch: set to "false" and deploy to stop new uploads. Shared lists stay readable.
-    "UPLOADS_ENABLED": "true",
+    "UPLOADS_ENABLED": "false",
     // App Attest on uploads (src/attest.ts): "log" records the result, "require" refuses uploads that fail, "off" skips it.
     "ATTEST_MODE": "require",
     // Uploads allowed per UTC day across the whole site, whatever the IP.
