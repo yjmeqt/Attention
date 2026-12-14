@@ -1,6 +1,6 @@
 # 分享列表：设计
 
-> **已下线（2026-12-13）**：服务端关闭了上传（`UPLOADS_ENABLED` 为 `"false"`），App 里的分享、管理和打开列表的代码已全部删除，通用链接（associated domains）也一并去掉。已分享的列表网页仍可访问。`SharedListRecord` 模型留在 SwiftData 容器里，因为 CloudKit 的 schema 已部署到生产环境。下文是当初的设计，仅供参考，其中提到的 `ios/Shared/Sharing/` 已不存在。
+> **已下线（2026-12-13）**：服务端关闭了上传（`UPLOADS_ENABLED` 为 `"false"`），App 里的分享、管理和打开列表的代码已全部删除，通用链接（associated domains）也一并去掉。已分享的列表网页仍可访问，并从只显示前 5 条改为显示全部条目，不再引导去 App（`open.` 域名和站点关联文件为 1.0.3 及更早版本保留）。`SharedListRecord` 模型留在 SwiftData 容器里，因为 CloudKit 的 schema 已部署到生产环境。下文是当初的设计，仅供参考，其中提到的 `ios/Shared/Sharing/` 已不存在。
 
 把选中的条目（或一个标签下的条目）分享成一个网页：`https://<域名>/l/<id>`。分享出去的是链接，链接的预览图是这个列表的双列流截图。想发图片时，把链接分享给 Attention，用它现有的流程生成卡片。
 

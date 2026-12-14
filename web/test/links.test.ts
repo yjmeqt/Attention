@@ -39,39 +39,21 @@ describe("universal links", () => {
   });
 });
 
-describe("list page preview", () => {
-  it("shows five items and sends the rest to the app", async () => {
+describe("list page", () => {
+  it("shows the whole list and doesn't send readers to the app", async () => {
     const { id, url } = await createList(8, "10.5.0.1");
+    for (const headers of [iPhone, android, windows, { "User-Agent": `${iPhone["User-Agent"]} MicroMessenger/8.0` }]) {
+      const html = await (await SELF.fetch(url, { headers })).text();
+      expect(html.match(/<li>/g)).toHaveLength(8);
+      expect(html).toContain("Item 7");
+      expect(html).not.toContain(`https://open.attentioncard.com/l/${id}`);
+      expect(html).not.toContain("app-argument");
+      expect(html).not.toContain('class="in-app"');
+      expect(html).not.toContain('class="qr"');
+    }
     const html = await (await SELF.fetch(url, { headers: iPhone })).text();
-    expect(html.match(/<li>/g)).toHaveLength(5);
-    expect(html).toContain("Item 4");
-    expect(html).not.toContain("Item 5");
-    expect(html).toContain("3 more items. See the whole list in Attention.");
-    expect(html).toContain(`href="https://open.attentioncard.com/l/${id}"`);
-    expect(html).toContain(`content="app-id=6827156660, app-argument=${url}"`);
-    expect(html).toContain("This opens the App Store first; once it&#39;s installed, come back and tap again.");
     expect(html).toContain('<meta property="og:locale" content="en_US">');
     expect(html).toContain('<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">');
-  });
-
-  it("doesn't send Android or other computers to the App Store", async () => {
-    const { id, url } = await createList(2, "10.5.0.4");
-    const onAndroid = await (await SELF.fetch(url, { headers: android })).text();
-    expect(onAndroid).toContain("Attention is on iPhone, iPad and Mac for now.");
-    expect(onAndroid).not.toContain(`href="https://open.attentioncard.com/l/${id}"`);
-    expect(onAndroid).not.toContain('class="qr"');
-
-    const onWindows = await (await SELF.fetch(url, { headers: windows })).text();
-    expect(onWindows).toContain("Attention is on iPhone, iPad and Mac for now.");
-    expect(onWindows).toContain('<svg class="qr"');
-    expect(onWindows).not.toContain(`href="https://open.attentioncard.com/l/${id}"`);
-  });
-
-  it("tells WeChat readers how to reach the app", async () => {
-    const { url } = await createList(2, "10.5.0.2");
-    const html = await (await SELF.fetch(url, { headers: { "User-Agent": `${iPhone["User-Agent"]} MicroMessenger/8.0` } })).text();
-    expect(html).toContain("Open it in Attention to save it to your library.");
-    expect(html).toContain("Open in Browser");
   });
 
   it("gives the app the whole list as JSON", async () => {

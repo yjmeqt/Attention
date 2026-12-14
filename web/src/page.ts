@@ -1,4 +1,3 @@
-import { qrPath } from "./unfurl";
 import { previewLang, templatePath } from "./listPreview";
 import type { Item, Snapshot } from "./snapshot";
 
@@ -18,13 +17,6 @@ const ogLocales: Record<Lang, string> = { "zh-Hans": "zh_CN", "zh-Hant": "zh_TW"
 
 const strings = {
   "zh-Hans": {
-    moreItems: (n: number) => `还有 ${n} 条，在 Attention 里查看全部`,
-    openInApp: "在 Attention 里打开，保存到你的收藏",
-    openButton: "在 Attention 中查看",
-    installHint: "还没有安装 Attention？会先打开 App Store，装好后回到这里再点一次。",
-    appleOnly: "Attention 目前只有 iPhone、iPad 和 Mac 版。在这些设备上打开这个链接，就能看到完整的列表。",
-    scanHint: "用 iPhone 的相机扫一扫，在手机上打开这个列表。",
-    wechatHint: "在微信里看不到“打开 App”？点右上角的 ··· ，选择“在浏览器中打开”。",
     count: (n: number) => `${n} 条`,
     sharedOn: (date: string) => `分享于 ${date}`,
     madeWith: "用 Attention 分享",
@@ -39,13 +31,6 @@ const strings = {
     text: "文字",
   },
   "zh-Hant": {
-    moreItems: (n: number) => `還有 ${n} 則，在 Attention 裡查看全部`,
-    openInApp: "在 Attention 裡開啟，儲存到你的收藏",
-    openButton: "在 Attention 中查看",
-    installHint: "還沒有安裝 Attention？會先開啟 App Store，裝好後回到這裡再點一次。",
-    appleOnly: "Attention 目前只有 iPhone、iPad 和 Mac 版。在這些裝置上開啟這個連結，就能看到完整的列表。",
-    scanHint: "用 iPhone 的相機掃一掃，在手機上開啟這個列表。",
-    wechatHint: "在微信裡無法開啟 App？點右上角的 ··· ，選擇「在瀏覽器中開啟」。",
     count: (n: number) => `${n} 則`,
     sharedOn: (date: string) => `分享於 ${date}`,
     madeWith: "用 Attention 分享",
@@ -60,13 +45,6 @@ const strings = {
     text: "文字",
   },
   en: {
-    moreItems: (n: number) => (n === 1 ? "1 more item. See the whole list in Attention." : `${n} more items. See the whole list in Attention.`),
-    openInApp: "Open it in Attention to save it to your library.",
-    openButton: "View in Attention",
-    installHint: "Don't have Attention yet? This opens the App Store first; once it's installed, come back and tap again.",
-    appleOnly: "Attention is on iPhone, iPad and Mac for now. Open this link on one of them to see the whole list.",
-    scanHint: "Scan with your iPhone's camera to open the list there.",
-    wechatHint: "In WeChat? Tap ··· at the top right and choose Open in Browser to jump to the app.",
     count: (n: number) => (n === 1 ? "1 item" : `${n} items`),
     sharedOn: (date: string) => `Shared ${date}`,
     madeWith: "Shared with Attention",
@@ -147,16 +125,10 @@ details.text[open] summary { display: none; }
 footer { margin-top: 32px; display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 13px; }
 footer a { color: inherit; }
 footer a.made { display: inline-flex; align-items: center; gap: 6px; }
-.in-app { margin-top: 16px; padding: 24px 20px; border-radius: 16px; background: var(--card); color: var(--text); text-align: center; }
-.in-app-title { margin: 0 0 16px; font-size: 18px; font-weight: 700; }
-a.open { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
-.in-app .hint { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
-.in-app .note { margin: 0; font-size: 15px; }
-.qr { display: block; width: 148px; height: 148px; margin: 16px auto 0; padding: 10px; background: #fff; border-radius: 12px; }
 .empty { text-align: center; padding-top: 25vh; }
 `;
 
-function document(lang: Lang, title: string, body: string, head = "", appArgument?: string): string {
+function document(lang: Lang, title: string, body: string, head = ""): string {
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -170,7 +142,7 @@ function document(lang: Lang, title: string, body: string, head = "", appArgumen
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="apple-itunes-app" content="app-id=6827156660${appArgument ? `, app-argument=${escapeHTML(appArgument)}` : ""}">
+<meta name="apple-itunes-app" content="app-id=6827156660">
 ${head}<style>${css}</style>
 </head>
 <body>
@@ -241,12 +213,9 @@ export function lanes<T extends { item: Item }>(entries: T[], columns: number): 
   return result;
 }
 
-/** The web page shows this many items; the whole list is in the app. */
-export const previewItems = 5;
-
 export function listPage(
   snapshot: Snapshot,
-  context: { id: string; origin: string; reportURL: string; openURL: string; inWeChat: boolean; platform: Platform },
+  context: { id: string; origin: string; reportURL: string },
 ): Response {
   const lang = pageLang(snapshot.lang);
   const t = strings[lang];
@@ -276,32 +245,11 @@ export function listPage(
     .map((line) => `${line}\n`)
     .join("");
 
-  const shown = snapshot.items.slice(0, previewItems).map((item, index) => ({ item, index }));
+  // The whole list: the app no longer opens shared lists, so this page is the only place to read one.
+  const shown = snapshot.items.map((item, index) => ({ item, index }));
   const items = lanes(shown, 2)
     .map((lane) => `<ol class="lane">\n${lane.map(({ item, index }) => itemHTML(item, index, id, t)).join("\n")}\n</ol>`)
     .join("\n");
-  const remaining = snapshot.items.length - previewItems;
-  const title = `<p class="in-app-title">${escapeHTML(remaining > 0 ? t.moreItems(remaining) : t.openInApp)}</p>`;
-  let action: string;
-  if (context.platform === "apple") {
-    // open.<host> is a different domain from this page, so iOS opens the app for it when it's installed;
-    // otherwise the Worker sends the visitor on to the App Store.
-    action = `<a class="open" href="${escapeHTML(context.openURL)}"><img src="/glyph.svg" alt="" width="22" height="22">${escapeHTML(t.openButton)}</a>
-<p class="hint">${escapeHTML(context.inWeChat ? t.wechatHint : t.installHint)}</p>`;
-  } else if (context.platform === "android") {
-    // There's no app to send them to.
-    action = `<p class="note">${escapeHTML(t.appleOnly)}</p>`;
-  } else {
-    // A computer: hand the list to a phone. The camera opens the app if it's there.
-    const { size, path } = qrPath(pageURL);
-    action = `<p class="note">${escapeHTML(t.appleOnly)}</p>
-<svg class="qr" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="${escapeHTML(t.scanHint)}"><path d="${path}" fill="#000"/></svg>
-<p class="hint">${escapeHTML(t.scanHint)}</p>`;
-  }
-  const inApp = `<section class="in-app">
-${title}
-${action}
-</section>`;
   const body = `<main>
 <header>
 <h1>${escapeHTML(snapshot.title)}</h1>
@@ -310,12 +258,10 @@ ${action}
 <div class="feed">
 ${items}
 </div>
-${inApp}
 <footer><a class="made" href="/"><img src="/glyph.svg" alt="" width="18" height="18">${escapeHTML(t.madeWith)}</a><a href="${escapeHTML(context.reportURL + encodeURIComponent(pageURL))}" rel="nofollow">${escapeHTML(t.report)}</a></footer>
 </main>`;
   // Short, so a revoked list stops being served soon.
-  // Varies with the visitor's device and WeChat's browser, so it isn't shared between visitors.
-  return new Response(document(lang, snapshot.title, body, head, pageURL), headers(200, "private, max-age=60"));
+  return new Response(document(lang, snapshot.title, body, head), headers(200, "private, max-age=60"));
 }
 
 function messagePage(lang: Lang, status: number, title: string, detail: string): Response {

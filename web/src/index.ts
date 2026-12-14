@@ -76,8 +76,9 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (path === "/.well-known/apple-app-site-association") {
     return Response.json(appSiteAssociation, { headers: { "Cache-Control": "public, max-age=3600" } });
   }
-  // open.<host> exists only to be a universal link from list pages. Reaching it in a browser means
-  // the app isn't installed (or the browser doesn't hand links to apps, like WeChat's).
+  // open.<host> was the universal link on list pages for app versions up to 1.0.3, which could open
+  // lists. Pages no longer link to it. Reaching it in a browser means the app isn't installed
+  // (or the browser doesn't hand links to apps, like WeChat's).
   if (url.hostname === env.OPEN_HOST) {
     if (/^\/l\/[0-9A-Za-z]{10}\/?$/.test(path)) {
       // Only Apple devices can install Attention; anyone else goes back to the list page.
@@ -251,9 +252,6 @@ async function showList(request: Request, env: Env, url: URL, id: string, lang: 
     id,
     origin: url.origin,
     reportURL: env.REPORT_URL,
-    openURL: `https://${env.OPEN_HOST}/l/${id}`,
-    inWeChat: /MicroMessenger/i.test(request.headers.get("User-Agent") ?? ""),
-    platform: platformOf(request.headers.get("User-Agent") ?? ""),
   });
 }
 
