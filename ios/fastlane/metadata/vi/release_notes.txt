@@ -1,1 +1,1 @@
-Chia sẻ danh sách: chọn vài mục, hoặc nhấn giữ một thẻ, rồi gửi một liên kết duy nhất. Liên kết mở dạng bảng tin trong Attention và mọi trình duyệt, và bạn có thể gỡ xuống bất cứ lúc nào trong Danh sách đã chia sẻ ở thanh bên. Thư viện giờ đồng bộ qua iCloud giữa iPhone, iPad và Mac.
+Tính năng chia sẻ danh sách đã ngừng hoạt động. Các danh sách bạn đã chia sẻ vẫn mở được bằng liên kết trong mọi trình duyệt.

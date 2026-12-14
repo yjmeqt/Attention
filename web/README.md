@@ -19,7 +19,7 @@ npm run types        # regenerate worker-configuration.d.ts after changing wrang
 | `GET /.well-known/apple-app-site-association` | Universal links for `/l/*`, on attentioncard.com and open.attentioncard.com |
 | `GET /l/:id/og.jpg` | The list's link preview image, when the app sent one; otherwise the page points at `/img/og-list-<lang>.png` |
 | `DELETE /api/lists/:id` | `Authorization: Bearer <deleteToken>`. 204, also when already revoked |
-| `GET /l/:id` | The list page: the first 5 items and a "View in Attention" button to `https://open.attentioncard.com/l/:id`, which opens the app, or the App Store when it isn't installed. 404 if it never existed, 410 once revoked |
+| `GET /l/:id` | The list page, with every item. The app no longer opens lists (1.0.4), so the page doesn't point to it. 404 if it never existed, 410 once revoked |
 | `GET /l/:id/:n.jpg` | Thumbnail of item `n` |
 
 Errors are JSON `{ error, message? }`: `invalid_form`, `invalid_list`, `invalid_thumb` (400), `missing_token` (401), `wrong_token` (403), `not_found` (404), `too_large`, `thumb_too_large` (413), `rate_limited` (429, 3 uploads per IP per minute), `invalid_preview` (400 or 413), `daily_limit` (429, site-wide uploads per UTC day reached), `uploads_disabled` (503). Thumbnails after the first 20 items are ignored.
