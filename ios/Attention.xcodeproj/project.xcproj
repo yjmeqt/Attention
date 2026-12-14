@@ -434,7 +434,7 @@
     "CLOUDKIT_CONTAINER_ID": "iCloud.$(APP_BUNDLE_ID)",
     "CODE_SIGN_STYLE": "Automatic",
     "COPY_PHASE_STRIP": "NO",
-    "CURRENT_PROJECT_VERSION": "12",
+    "CURRENT_PROJECT_VERSION": "13",
     "DEBUG_INFORMATION_FORMAT[config=Debug]": "dwarf",
     "DEBUG_INFORMATION_FORMAT[config=Release]": "dwarf-with-dsym",
     "DEVELOPMENT_TEAM": "M3V5P234X3",
